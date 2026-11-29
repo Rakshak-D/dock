@@ -1,0 +1,1 @@
+Building a agent to manage the daily tasks and log all required details.
