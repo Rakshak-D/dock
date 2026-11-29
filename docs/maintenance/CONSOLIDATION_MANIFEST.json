@@ -1,0 +1,18 @@
+{
+  "project": "dock",
+  "auditDate": "2026-11-29",
+  "operations": [],
+  "cleanup": {
+    "verifiedDuplicatesRecycled": 0,
+    "diskSpaceReclaimedBytes": 0,
+    "permanentDeletions": 0
+  },
+  "preservedUserChanges": [
+    "src/dock/main.py",
+    "src/dock/ui.py"
+  ],
+  "warnings": [
+    "README.md remains empty; no tests were available.",
+    "Final baseline comparison found uncommitted pyproject.toml and uv.lock changes absent from the baseline; origin is unknown, both files were preserved without edits."
+  ]
+}
