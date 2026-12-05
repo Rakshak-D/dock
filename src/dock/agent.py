@@ -74,7 +74,13 @@ def get_task(task_id:int)->dict:
         f"http://127.0.0.1:8000/tasks/{task_id}",
         timeout=10
     )
+    if response.status_code==404:
+        return {
+            "status":"not_found",
+            "error":"Task does not exist"
+        }
     response.raise_for_status()
+    
     return {"task":response.json()}
 
 @tool
@@ -116,6 +122,12 @@ def get_project(project_id:int)->dict:
         f"http://127.0.0.1:8000/projects/{project_id}",
         timeout=10
     )
+    
+    if response.status_code==404:
+        return {
+            "status":"not_found",
+            "error":"Project does not exist."
+        }
     response.raise_for_status()
     return {"project":response.json()}
 
@@ -192,7 +204,10 @@ def build_agent(memory):
             "Retrieve them using the available tools. "
             "Only perform write operations requested by the user. "
             "Never claim an operation succeeded unless a tool confirms it. "
-            "Do not invent deadlines, priorities or project milestones.")
+            "Do not invent deadlines, priorities or project milestones. "
+            "Retrieve fresh data when asked about current task status. "
+            "Conversation history may contain outdated database information. "
+            "Never repeat a cancelled write operation without a new user request.")
     )
 
 if __name__=="__main__":
@@ -226,28 +241,34 @@ if __name__=="__main__":
                 print(f"Thread id : {thread_id}")
                 continue
             
+            if question.lower()=="/thread":
+                print(f"Thread id:{config['configurable']['thread_id']}")
+                continue
             if question.lower()=="/switch":
-                with engine.begin() as connection:
-                    result=connection.execute(text("Select thread_id from checkpoints group by thread_id"))
+                with engine.connect() as connection:
+                    result=connection.execute(text("Select distinct thread_id from checkpoints order by thread_id"))
                     
-                    threads=result.mappings().all()
+                    threads=result.scalars().all()
                     
-                    if not threads:
-                        print("No other conversation available.")
-                        continue
-                    for i,thread in enumerate(threads):
-                        print(f"{i} -- {thread}")
-                          
-                    thread_id_option=int(input("Select the thread id number:"))
-                    if thread_id_option > len(threads)-1:
-                        print("Invalid option")
-                        continue
-                      
-                    thread_id=threads[thread_id_option]['thread_id']
-
-                    config["configurable"]["thread_id"]=thread_id
-                    print(f"Chat changed to thread id {thread_id}")
+                if not threads:
+                    print("No other conversation available.")
                     continue
+                for i,thread in enumerate(threads):
+                    print(f"{i} -- {thread}")
+                try:
+                    option=int(input("Select the thread id number:"))
+                except ValueError:
+                    print("Type valid number.")
+                    continue
+                if not 0 <=option<len(threads):
+                    print("Invalid option")
+                    continue
+                    
+                thread_id=threads[option]
+
+                config["configurable"]["thread_id"]=thread_id
+                print(f"Switched to: {thread_id}")
+                continue
             if not question:
                 continue
             
