@@ -1,10 +1,10 @@
 import httpx
 from mcp.server import MCPServer
-
+from typing import Any
 mcp=MCPServer("dock")
 
-@mcp.tool()
-def get_pending_tasks()->dict:
+@mcp.tool(structured_output=True)
+def get_pending_tasks()->dict[str,Any]:
     """Retrieve pending tasks from dock."""
     
     response=httpx.get(
@@ -18,8 +18,8 @@ def get_pending_tasks()->dict:
         "tasks":response.json()
     }
 
-@mcp.tool()
-def get_completed_tasks()->dict:
+@mcp.tool(structured_output=True)
+def get_completed_tasks()->dict[str,Any]:
     """Retrieve completed tasks from dock."""
     
     response=httpx.get(
@@ -33,8 +33,8 @@ def get_completed_tasks()->dict:
         "tasks":response.json()
     }
 
-@mcp.tool()
-def get_projects()->dict:
+@mcp.tool(structured_output=True)
+def get_projects()->dict[str,Any]:
     """Retrieve projects from dock."""
 
     response=httpx.get(
@@ -48,8 +48,8 @@ def get_projects()->dict:
         "projects":response.json()
     }
 
-@mcp.tool()
-def get_task_stats()->dict:
+@mcp.tool(structured_output=True)
+def get_task_stats()->dict[str,Any]:
     """Retrieve task stats from dock."""
     
     response=httpx.get(
@@ -63,8 +63,8 @@ def get_task_stats()->dict:
         "task_stats":response.json()
     }
     
-@mcp.tool()
-def get_task(task_id:int)->dict:
+@mcp.tool(structured_output=True)
+def get_task(task_id:int)->dict[str,Any]:
     """Retrieve a task using its id from dock."""
     
     response=httpx.get(
@@ -78,8 +78,8 @@ def get_task(task_id:int)->dict:
         "task":response.json()
     }
     
-@mcp.tool()
-def get_project(project_id:int)->dict:
+@mcp.tool(structured_output=True)
+def get_project(project_id:int)->dict[str,Any]:
     """Retrieve a project using its id form dock."""
     
     response=httpx.get(
