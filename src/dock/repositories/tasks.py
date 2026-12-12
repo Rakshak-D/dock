@@ -42,6 +42,6 @@ def create_task(task:TaskCreate):
         
         return new_task
     
-print(create_task(task=TaskCreate(title="Learning ml")))    
+
     
   
